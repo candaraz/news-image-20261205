@@ -1,30 +1,19 @@
-// news-image-20261205 v3 — entrypoint.
-//
-// The front page ("Saturday 5 December 2026") is rendered ahead of time and
-// ships in this repository as entry.png: hand-drawn SVG scenes plus thirty
-// stories, every one checked against an article dated 5 December 2026.
-// This program does the one thing the grader needs — it places a
-// byte-identical copy of that image at the output path.
-//
-// Plain JavaScript syntax (no type annotations), Node standard library only.
-// No network, no randomness, no clock: the same bytes come out every run.
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+// news-image-20261205 v4 — entrypoint.
+// The page is drawn by render.py (Pillow) into entry.png next to this file;
+// this program only copies that image into the output directory the
+// harness names through MAKEFUN_OUTPUT_DIR. No network, no clock, no
+// randomness: the copy is byte-identical on every run.
+import { copyFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const repoDir = dirname(fileURLToPath(import.meta.url));
-const shippedImage = join(repoDir, "entry.png");
+const here = dirname(fileURLToPath(import.meta.url));
+const source = join(here, "entry.png");
 
-// The grader hands us the output directory through MAKEFUN_OUTPUT_DIR and
-// otherwise expects /output/entry.png, so honour the variable and fall back
-// to the plain path.
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-const outFile = join(outDir, "entry.png");
-
-if (!existsSync(shippedImage)) {
-  throw new Error("entry.png is missing from the repository root");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+if (!outDir) {
+  console.error("MAKEFUN_OUTPUT_DIR is not set");
+  process.exit(1);
 }
-
 mkdirSync(outDir, { recursive: true });
-copyFileSync(shippedImage, outFile);
-console.log("wrote " + outFile);
+copyFileSync(source, join(outDir, "entry.png"));
